@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Build artifacts
+*.exe
+*.dll
+*.obj
+*.out
+debug.log
+debug-out.txt
+debug-err.txt
+debug-monitor.exe
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local secrets (never commit)
+service.json
+*.token
+*.key

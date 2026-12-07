@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenCode Go Token Monitor - Quickstart</title>
+<style>
+  :root {
+    --bg:#0d1117; --panel:#161b22; --border:#30363d;
+    --text:#e6edf3; --muted:#8b949e; --accent:#58a6ff; --good:#3fb950;
+  }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; padding:32px 20px 64px; background:var(--bg); color:var(--text);
+    font:16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width:900px; margin:0 auto; }
+  h1 { font-size:2rem; margin:0 0 4px; }
+  h2 { font-size:1.3rem; margin:36px 0 12px; border-bottom:1px solid var(--border); padding-bottom:8px; }
+  p { color:var(--muted); }
+  .note {
+    background:rgba(63,185,80,.12); border:1px solid var(--good);
+    border-radius:8px; padding:14px 18px; margin:22px 0;
+  }
+  .note strong { color:var(--good); }
+  .card { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:18px 20px; }
+  pre {
+    position:relative; background:#010409; border:1px solid var(--border);
+    border-radius:8px; padding:16px; overflow-x:auto; margin:12px 0;
+  }
+  code { font-family:Consolas, "Cascadia Code", monospace; font-size:.9rem; color:#a5d6ff; }
+  button.copy {
+    position:absolute; top:8px; right:8px; font-size:.75rem;
+    background:var(--panel); color:var(--text); border:1px solid var(--border);
+    border-radius:5px; padding:3px 9px; cursor:pointer;
+  }
+  button.copy:hover { border-color:var(--accent); }
+  table { width:100%; border-collapse:collapse; margin-top:10px; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--border); font-size:.92rem; }
+  th { color:var(--accent); }
+  footer { margin-top:48px; color:var(--muted); font-size:.85rem; }
+  a { color:var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>OpenCode Go Token Monitor</h1>
+  <p class="lead">Near real-time token usage for the <code>opencode-go</code> provider. Python + tkinter, standard library only.</p>
+
+  <div class="note">
+    <strong>No API key is needed.</strong> The app authenticates to your <em>local</em> OpenCode service using
+    the password OpenCode itself stores in <code>~/.config/opencode/service.json</code>.
+    It is read automatically at startup - you never type it in, and it is never stored in this repository.
+  </div>
+
+  <h2>1. Requirements</h2>
+  <div class="card">
+    <p>Python 3.8+ with tkinter (included in standard Windows and macOS installers), and a running
+    local OpenCode service. No extra packages, no build step.</p>
+  </div>
+
+  <h2>2. Run</h2>
+  <pre><code>cd C:\temp\opencode-token-monitor
+python token_monitor.py</code><button class="copy">Copy</button></pre>
+  <p>On Windows you can also double-click <code>run.bat</code>.</p>
+
+  <h2>3. What you will see</h2>
+  <table>
+    <tr><th>Area</th><th>Meaning</th></tr>
+    <tr><td>Cards</td><td>Today's input / output / reasoning / cache tokens, estimated cost, active sessions</td></tr>
+    <tr><td>Chart</td><td>Rolling tokens-per-second rate (last 120 samples)</td></tr>
+    <tr><td>Sessions</td><td>100 most recently updated sessions; running ones highlighted in blue</td></tr>
+    <tr><td>By model</td><td>Today's totals grouped by model</td></tr>
+  </table>
+  <p>Controls: provider filter (<code>opencode-go</code> / all), refresh interval (0.5-5 s),
+     active-only filter, Export CSV, Copy summary.</p>
+
+  <h2>4. Where the data comes from</h2>
+  <p>The app calls OpenCode's own local HTTP API - the same data the TUI uses:</p>
+  <ul>
+    <li><code>GET /api/session</code> - cumulative tokens and cost per session</li>
+    <li><code>GET /api/session/active</code> - currently running sessions</li>
+    <li><code>GET /api/experimental/session/stats</code> - today's totals and per-model breakdown</li>
+  </ul>
+  <p>The server URL is discovered with <code>opencode api get /api/info</code>.
+     Override it with the <code>OPENCODE_BASE_URL</code> environment variable if needed.
+     Requests go to <code>127.0.0.1</code> by default and nothing is sent off-machine.</p>
+
+  <h2>5. Troubleshooting</h2>
+  <table>
+    <tr><th>Symptom</th><th>Fix</th></tr>
+    <tr><td>Status shows OFFLINE</td><td>Start OpenCode; the app retries automatically on every poll</td></tr>
+    <tr><td>Empty tables</td><td>Wait one refresh cycle, or switch provider filter to "All providers"</td></tr>
+    <tr><td>"Must enter a key?"</td><td>There is no key to enter. The password is read from your user profile automatically. If anything prompts you, it is not from this app.</td></tr>
+    <tr><td>GitHub token</td><td>Only needed to <em>push</em> this repo, never to run the app</td></tr>
+  </table>
+
+  <footer>
+    See <a href="README.md">README.md</a> for details and <a href="LICENSE">LICENSE</a> for terms. MIT licensed.
+  </footer>
+</main>
+<script>
+  document.querySelectorAll('button.copy').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var code = btn.parentElement.querySelector('code').textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code);
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = code; document.body.appendChild(ta); ta.select();
+        document.execCommand('copy'); document.body.removeChild(ta);
+      }
+      btn.textContent = 'Copied';
+      setTimeout(function () { btn.textContent = 'Copy'; }, 1200);
+    });
+  });
+</script>
+</body>
+</html>
